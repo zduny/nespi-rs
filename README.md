@@ -13,7 +13,7 @@ wget https://github.com/zduny/nespi-rs/releases/download/v0.2.0/nespi-rs-0.2.0.z
 
 Unzip the archive:
 ```
-unzip nespi-rs-0.1.0.zip 
+unzip nespi-rs-0.2.0.zip 
 ```
 
 Move `safe_shutdown`:
