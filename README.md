@@ -8,7 +8,7 @@ Intended to be used with Raspberry Pi OS Lite.
 Download latest release to your Raspberry Pi:
 
 ```
-wget https://github.com/zduny/nespi-rs/releases/download/v0.1.0/nespi-rs-0.1.0.zip
+wget https://github.com/zduny/nespi-rs/releases/download/v0.2.0/nespi-rs-0.2.0.zip
 ```
 
 Unzip the archive:
