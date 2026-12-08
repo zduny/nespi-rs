@@ -4,7 +4,7 @@ version = "0.1.0"
 edition = "2018"
 
 [dependencies]
-crossbeam-channel = "0.5.1"
-system_shutdown = "3.0.0"
-rppal = "0.13.1"
+crossbeam-channel = "0.5.17"
+system_shutdown = "4.1.0"
+rppal = "0.22.1"
 interruptor = "0.1.0"

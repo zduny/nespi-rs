@@ -1,11 +1,11 @@
-use std::{env, error::Error};
 use rppal::gpio::Gpio;
+use std::{env, error::Error};
 
 const GPIO_POWER_EN: u8 = 4;
 
 fn main() -> Result<(), Box<dyn Error>> {
     let args: Vec<String> = env::args().collect();
-    
+
     if args.len() >= 2 && args[1].eq_ignore_ascii_case("poweroff") {
         let gpio = Gpio::new()?;
 

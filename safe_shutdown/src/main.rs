@@ -1,7 +1,11 @@
-use std::{error::Error, thread, time::{Duration, Instant}};
-use system_shutdown::{shutdown, reboot};
-use crossbeam_channel::{Sender, Receiver, select, unbounded};
+use crossbeam_channel::{select, unbounded, Receiver, Sender};
 use rppal::gpio::{self, Gpio, InputPin, OutputPin, Trigger};
+use std::{
+    error::Error,
+    thread,
+    time::{Duration, Instant},
+};
+use system_shutdown::{reboot, shutdown};
 
 const GPIO_POWER: u8 = 3;
 const GPIO_POWER_EN: u8 = 4;
@@ -10,12 +14,17 @@ const GPIO_LED: u8 = 14;
 
 fn pressed(pin: &mut InputPin) -> Result<Receiver<()>, gpio::Error> {
     let (sender, receiver) = unbounded();
-    pin.set_async_interrupt(Trigger::FallingEdge, move |_| { let _ = sender.send(()); })?;
+    pin.set_async_interrupt(Trigger::FallingEdge, None, move |_| {
+        let _ = sender.send(());
+    })?;
 
     Ok(receiver)
 }
 
-fn startable_tick(duration: Duration, terminator: Receiver<()>) -> (Sender<bool>, Receiver<Instant>) {
+fn startable_tick(
+    duration: Duration,
+    terminator: Receiver<()>,
+) -> (Sender<bool>, Receiver<Instant>) {
     let (sender, receiver) = unbounded::<bool>();
     let (tick_sender, tick_receiver) = unbounded::<Instant>();
 
@@ -32,7 +41,7 @@ fn startable_tick(duration: Duration, terminator: Receiver<()>) -> (Sender<bool>
         if !terminated {
             loop {
                 select! {
-                    recv(terminator) -> _ => break, 
+                    recv(terminator) -> _ => break,
                     default => {
                         thread::sleep(duration);
                         let _ = tick_sender.send(Instant::now());
@@ -59,9 +68,8 @@ fn main() -> Result<(), Box<dyn Error>> {
     let terminated = interruptor::interruption_or_termination();
     let power_off = pressed(&mut power_pin)?;
     let reset = pressed(&mut reset_pin)?;
-    let (tick_enabler, tick) = 
-        startable_tick(Duration::from_millis(500), terminated.clone());
-    
+    let (tick_enabler, tick) = startable_tick(Duration::from_millis(500), terminated.clone());
+
     let mut shutting_down = false;
     let mut shutdown_now = |led_pin: &mut OutputPin, reset| -> Result<(), Box<dyn Error>> {
         if !shutting_down {
@@ -71,7 +79,7 @@ fn main() -> Result<(), Box<dyn Error>> {
             led_pin.set_low();
             thread::sleep(Duration::from_millis(300));
             led_pin.set_high();
-        
+
             if reset {
                 reboot()?;
             } else {
@@ -90,7 +98,7 @@ fn main() -> Result<(), Box<dyn Error>> {
             recv(tick) -> _ => led_pin.toggle(),
             recv(terminated) -> _ => break,
         }
-    };
+    }
 
     Ok(())
 }
